@@ -34,6 +34,15 @@ jobs:
       run: |
         uv run mypy .
 
+    - name: Codebase Weed Audit Ratchet
+      run: |
+        uv run python scripts/audit_weeds.py --root . --baseline weeds-baseline.json --fail-on-increase
+
+    - name: Validate Feature Map and Runtime Verification Harness
+      run: |
+        uv run python scripts/validate_feature_map.py --file feature-map.json
+        uv run python scripts/verify_cli.py verify all --skip-browser
+
     - name: Run pytest with JUnit XML output
       run: |
         uv run pytest --junitxml=test-results.xml

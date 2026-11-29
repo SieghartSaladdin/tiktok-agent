@@ -7,6 +7,9 @@ test.py
 *.png
 .DS_Store
 
+# Runtime verification generated artifacts
+verification-artifacts/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

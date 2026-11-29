@@ -1,0 +1,115 @@
+{
+  "status": "ok",
+  "root": "/home/fafnir/Documents/tiktok-uploader",
+  "git_roots": [
+    "."
+  ],
+  "excludes": [],
+  "files_scanned": 23,
+  "summary": {
+    "imperative_timer": 0,
+    "nuance_heavy_use_effect": 0,
+    "lint_or_type_suppression": 0,
+    "hack_justification_comment": 0,
+    "total_code_weeds": 0,
+    "comment_lines": 109,
+    "prose_rule_files": 2,
+    "bloated_prose_rule_files": 0
+  },
+  "prose_rules": [
+    {
+      "file": "CLAUDE.md",
+      "lines": 189,
+      "words": 778,
+      "absolute_markers": 1,
+      "bloated": false
+    },
+    {
+      "file": "GEMINI.md",
+      "lines": 3,
+      "words": 18,
+      "absolute_markers": 0,
+      "bloated": false
+    }
+  ],
+  "comment_density_top": [
+    {
+      "file": "tests/test_client.py",
+      "lines": 84,
+      "comment_lines": 9,
+      "comment_ratio": 0.107
+    },
+    {
+      "file": "src/tiktok_uploader/auth.py",
+      "lines": 356,
+      "comment_lines": 28,
+      "comment_ratio": 0.079
+    },
+    {
+      "file": "src/tiktok_uploader/cli.py",
+      "lines": 216,
+      "comment_lines": 14,
+      "comment_ratio": 0.065
+    },
+    {
+      "file": "examples/private_upload.py",
+      "lines": 49,
+      "comment_lines": 3,
+      "comment_ratio": 0.061
+    },
+    {
+      "file": "tests/test_upload.py",
+      "lines": 391,
+      "comment_lines": 20,
+      "comment_ratio": 0.051
+    },
+    {
+      "file": "examples/series_upload.py",
+      "lines": 60,
+      "comment_lines": 3,
+      "comment_ratio": 0.05
+    },
+    {
+      "file": "src/tiktok_uploader/browsers.py",
+      "lines": 79,
+      "comment_lines": 3,
+      "comment_ratio": 0.038
+    },
+    {
+      "file": "src/tiktok_uploader/settings.py",
+      "lines": 171,
+      "comment_lines": 5,
+      "comment_ratio": 0.029
+    },
+    {
+      "file": "src/tiktok_uploader/upload.py",
+      "lines": 1002,
+      "comment_lines": 13,
+      "comment_ratio": 0.013
+    },
+    {
+      "file": "tests/test_invariants.py",
+      "lines": 151,
+      "comment_lines": 2,
+      "comment_ratio": 0.013
+    },
+    {
+      "file": "tests/test_architecture.py",
+      "lines": 121,
+      "comment_lines": 1,
+      "comment_ratio": 0.008
+    },
+    {
+      "file": "scripts/verify_cli.py",
+      "lines": 575,
+      "comment_lines": 1,
+      "comment_ratio": 0.002
+    }
+  ],
+  "findings": {
+    "imperative_timer": [],
+    "nuance_heavy_use_effect": [],
+    "lint_or_type_suppression": [],
+    "hack_justification_comment": []
+  }
+}

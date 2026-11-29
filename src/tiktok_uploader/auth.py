@@ -6,8 +6,8 @@ from typing import Any, cast
 
 from playwright.sync_api import Page, expect
 
-from tiktok_uploader import config, logger
 from tiktok_uploader.browsers import get_browser
+from tiktok_uploader.runtime import config, logger
 from tiktok_uploader.types import Cookie, cookie_from_dict
 from tiktok_uploader.utils import green
 
@@ -206,7 +206,7 @@ class AuthBackend:
             except ValueError:
                 pass
 
-            return_cookies.append(cookie)  # type: ignore
+            return_cookies.append(cookie)
         return return_cookies
 
 
@@ -294,7 +294,17 @@ def login(page: Page, username: str, password: str) -> list[Cookie]:
     except Exception:
         pass  # might have already changed
 
-    return page.context.cookies()  # type: ignore[return-value]
+    return [
+        Cookie(
+            name=c["name"],
+            value=c["value"],
+            domain=c["domain"],
+            path=c["path"],
+            expires=int(c["expires"]),
+            sameSite=c["sameSite"],
+        )
+        for c in page.context.cookies()
+    ]
 
 
 def get_username_and_password(login_info: tuple | dict):

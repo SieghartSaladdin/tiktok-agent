@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "app_name": "tiktok-agent",
+  "version": "1.2.0",
+  "features": [
+    {
+      "id": "cli-upload-validation",
+      "user_name": "CLI video upload argument validation",
+      "aliases": ["cli", "upload command", "tiktok-uploader cli"],
+      "entry_point": "uv run tiktok-uploader",
+      "selectors_or_anchors": [
+        "tiktok-uploader --video",
+        "tiktok-uploader --description",
+        "tiktok-uploader --visibility",
+        "tiktok-uploader --cookies"
+      ],
+      "key_invariants": [
+        "Missing video file raises FileNotFoundError before launching a browser",
+        "Passing both --cookies and --username/--password raises ValueError",
+        "Proxy strings in user:pass@host:port and host:port formats parse into ProxyDict"
+      ],
+      "verify_command": "uv run python scripts/verify_cli.py verify cli-upload-validation",
+      "artifacts": ["report-json"]
+    },
+    {
+      "id": "config-and-selectors",
+      "user_name": "TOML configuration and selector schema validation",
+      "aliases": ["config.toml", "selectors", "settings"],
+      "entry_point": "src/tiktok_uploader/config.toml",
+      "selectors_or_anchors": [
+        "tiktok_uploader.runtime.config",
+        "tiktok_uploader.settings.load_config"
+      ],
+      "key_invariants": [
+        "Default config.toml passes strict Pydantic TikTokConfig validation with extra keys forbidden",
+        "All wait durations are non-negative integers and supported extensions are lowercase and unique",
+        "Login, upload, cover, and schedule selector groups are populated with non-empty locators"
+      ],
+      "verify_command": "uv run python scripts/verify_cli.py verify config-and-selectors",
+      "artifacts": ["report-json"]
+    },
+    {
+      "id": "cookie-authentication",
+      "user_name": "Netscape cookie parsing and authentication guard",
+      "aliases": ["auth", "cookies", "sessionid login"],
+      "entry_point": "tiktok_uploader.auth.AuthBackend",
+      "selectors_or_anchors": [
+        "AuthBackend.get_cookies",
+        "AuthBackend._resolve_cookies",
+        "tiktok-auth"
+      ],
+      "key_invariants": [
+        "AuthBackend rejects empty credentials or partial username/password with InsufficientAuth",
+        "Netscape cookie strings parse name, value, domain, path, and integer expiry into Cookie dicts",
+        "Sessionid fallback appends a valid sessionid cookie entry without opening a browser"
+      ],
+      "verify_command": "uv run python scripts/verify_cli.py verify cookie-authentication",
+      "artifacts": ["report-json"]
+    },
+    {
+      "id": "schedule-validation",
+      "user_name": "Scheduled publishing UTC window and 5-minute rounding",
+      "aliases": ["scheduler", "schedule video", "publish time"],
+      "entry_point": "tiktok_uploader.upload._check_valid_schedule",
+      "selectors_or_anchors": [
+        "_get_valid_schedule_minute",
+        "_check_valid_schedule",
+        "--schedule"
+      ],
+      "key_invariants": [
+        "Minutes round up to the next valid 5-minute multiple when not already aligned",
+        "Schedules less than 20 minutes in the future or beyond 10 days are rejected",
+        "Valid UTC schedules aligned to 5-minute multiples inside the 20m..10d window are accepted"
+      ],
+      "verify_command": "uv run python scripts/verify_cli.py verify schedule-validation",
+      "artifacts": ["report-json"]
+    },
+    {
+      "id": "browser-upload-smoke",
+      "user_name": "Headless browser stealth launch and upload form smoke test",
+      "aliases": ["browser launch", "playwright stealth", "upload page"],
+      "entry_point": "tiktok_uploader.browsers.get_browser",
+      "selectors_or_anchors": [
+        "#root",
+        "//input[@type='file']",
+        "//div[@contenteditable='true']",
+        "//div[@class='tiktok-select-selector']",
+        "//button[@data-e2e='post_video_button']"
+      ],
+      "key_invariants": [
+        "Detected local browser launches headless via get_browser() without downloading bundled binaries",
+        "Stealth init script masks navigator.webdriver to undefined",
+        "All core upload form selectors from config.toml resolve on the upload surface with zero console or page errors"
+      ],
+      "verify_command": "uv run python scripts/verify_cli.py verify browser-upload-smoke",
+      "artifacts": ["screenshot", "console-log", "report-json"]
+    }
+  ]
+}

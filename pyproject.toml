@@ -62,3 +62,6 @@ tiktok-auth = "tiktok_uploader.cli:auth"
 [project.urls]
 "Source Code" = "https://github.com/wkaisertexas/tiktok-uploader"
 "Bug Tracker" = "https://github.com/wkaisertexas/tiktok-uploader/issues"
+
+[tool.mypy]
+warn_unused_ignores = true

@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from playwright.sync_api import Page, sync_playwright
 
-from tiktok_uploader import config
+from tiktok_uploader.runtime import config
 from tiktok_uploader.types import ProxyDict
 
 # Type alias for supported browsers
@@ -16,6 +16,7 @@ def get_browser(
     headless: bool = False,
     proxy: ProxyDict | None = None,
     *args,
+    executable_path: str | None = None,
     **kwargs,
 ) -> Page:
     """
@@ -40,7 +41,9 @@ def get_browser(
         ],
     }
 
-    if name == "chrome":
+    if executable_path:
+        launch_args["executable_path"] = executable_path
+    elif name == "chrome":
         launch_args["channel"] = "chrome"
     elif name == "edge":
         launch_args["channel"] = "msedge"
@@ -54,10 +57,6 @@ def get_browser(
             launch_args["proxy"]["password"] = proxy["password"]
 
     browser = browser_type.launch(**launch_args)
-
-    # Create a new context with stealth-like options if needed
-    # For now, we use standard context but set locale/timezone if passed in kwargs
-    # or rely on defaults.
 
     context_args: dict[str, Any] = {
         "viewport": {"width": 1280, "height": 720},

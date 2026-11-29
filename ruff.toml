@@ -38,8 +38,10 @@ indent-width = 4
 target-version = "py312"
 
 [lint]
-# Enable Pyflakes (`F`) and a subset of the pycodestyle (`E`)  codes by default.
-select = ["E4", "E7", "E9", "F", "I"]
+# Enable Pyflakes (`F`), pycodestyle (`E4`, `E7`, `E9`), isort (`I`),
+# pygrep-hooks for blanket ignores (`PGH003`, `PGH004`), unused noqa (`RUF100`),
+# and banned-api boundaries (`TID251`).
+select = ["E4", "E7", "E9", "F", "I", "PGH003", "PGH004", "RUF100", "TID251"]
 ignore = []
 
 # Allow fix for all enabled rules (when `--fix`) is provided.
@@ -48,6 +50,13 @@ unfixable = []
 
 # Allow unused variables when underscore-prefixed.
 dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[lint.flake8-tidy-imports.banned-api]
+"playwright.sync_api.sync_playwright".msg = "Direct sync_playwright() usage outside browsers.py bypasses anti-detection, proxy, and timeout defaults. Use tiktok_uploader.browsers.get_browser() instead."
+"selenium".msg = "Selenium was removed in the Playwright migration. Use tiktok_uploader.browsers.get_browser() and Playwright Page locators instead."
+
+[lint.per-file-ignores]
+"src/tiktok_uploader/browsers.py" = ["TID251"]
 
 [format]
 # Like Black, use double quotes for strings.

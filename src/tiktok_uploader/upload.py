@@ -9,17 +9,17 @@ TikTokUploader : Client for uploading videos to TikTok
 import datetime
 import logging
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from os.path import abspath, exists
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 import pytz
 from playwright.sync_api import Page
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from tiktok_uploader import config
 from tiktok_uploader.auth import AuthBackend
 from tiktok_uploader.browsers import get_browser
+from tiktok_uploader.runtime import config
 from tiktok_uploader.types import Cookie, ProxyDict, VideoDict
 from tiktok_uploader.utils import bold, green, red
 
@@ -75,11 +75,11 @@ class TikTokUploader:
             )
             self._page = get_browser(
                 self.browser_name,
-                headless=self.headless,
-                proxy=self.proxy,
+                self.headless,
+                self.proxy,
                 *self.browser_args,
                 **self.browser_kwargs,
-            )  # type: ignore[misc]
+            )
             self._page = self.auth.authenticate_agent(self._page)
         return self._page
 
@@ -132,7 +132,7 @@ class TikTokUploader:
         Uploads multiple videos to TikTok.
         Returns a list of failed videos.
         """
-        videos = _convert_videos_dict(videos)  # type: ignore
+        videos = _convert_videos_dict(videos)
 
         if videos and len(videos) > 1:
             logger.debug("Uploading %d videos", len(videos))
@@ -209,7 +209,7 @@ class TikTokUploader:
                     self.headless,
                     *args,
                     **kwargs,
-                )  # type: ignore[misc]
+                )
             except Exception as exception:
                 logger.error("Failed to upload %s", path)
                 logger.error(exception)
@@ -266,18 +266,18 @@ def upload_video(
     Returns a list of failed videos (empty if successful).
     """
     uploader = TikTokUploader(
-        username=username,
-        password=password,
-        cookies=cookies,
-        cookies_list=cookies_list,
-        cookies_str=cookies_str,
-        sessionid=sessionid,
-        proxy=proxy,
-        browser=browser,
-        headless=headless,
+        username,
+        password,
+        cookies,
+        cookies_list,
+        cookies_str,
+        sessionid,
+        proxy,
+        browser,
+        headless,
         *args,
         **kwargs,
-    )  # type: ignore[misc]
+    )
 
     video_dict: VideoDict = {"path": filename}
     if description:
@@ -318,18 +318,18 @@ def upload_videos(
     Uploads multiple videos to TikTok using the TikTokUploader class.
     """
     uploader = TikTokUploader(
-        username=username,
-        password=password,
-        cookies=cookies,
-        cookies_list=cookies_list,
-        cookies_str=cookies_str,
-        sessionid=sessionid,
-        proxy=proxy,
-        browser=browser,
-        headless=headless,
+        username,
+        password,
+        cookies,
+        cookies_list,
+        cookies_str,
+        sessionid,
+        proxy,
+        browser,
+        headless,
         *args,
         **kwargs,
-    )  # type: ignore[misc]
+    )
 
     if browser_agent:
         uploader._page = uploader.auth.authenticate_agent(browser_agent)
@@ -920,7 +920,7 @@ def _set_valid_schedule_minute(
 ) -> datetime.datetime:
     minute = schedule.minute
     remainder = minute % valid_multiple
-    integers_to_valid_multiple = 5 - remainder
+    integers_to_valid_multiple = valid_multiple - remainder
     schedule += datetime.timedelta(minutes=integers_to_valid_multiple)
     return schedule
 
@@ -943,7 +943,7 @@ def _check_valid_schedule(schedule: datetime.datetime) -> bool:
 
 
 def _convert_videos_dict(
-    videos_list_of_dictionaries: list[dict[str, Any]],
+    videos_list_of_dictionaries: Sequence[Mapping[str, Any]],
 ) -> list[VideoDict]:
     if not videos_list_of_dictionaries:
         raise RuntimeError("No videos to upload")
@@ -987,7 +987,7 @@ def _convert_videos_dict(
             else:
                 elem[correct_description] = ""
 
-        return_list.append(elem)  # type: ignore
+        return_list.append(cast(VideoDict, elem))
 
     return return_list
 

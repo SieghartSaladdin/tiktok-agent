@@ -94,6 +94,24 @@
       ],
       "verify_command": "uv run python scripts/verify_cli.py verify browser-upload-smoke",
       "artifacts": ["screenshot", "console-log", "report-json"]
+    },
+    {
+      "id": "mcp-server",
+      "user_name": "TikTok Agent MCP server over Tailscale Streamable HTTP",
+      "aliases": ["mcp", "tiktok-mcp", "mcp server"],
+      "entry_point": "uv run tiktok-mcp",
+      "selectors_or_anchors": [
+        "GET /health",
+        "POST /mcp",
+        "tiktok-mcp --host auto --port 8765"
+      ],
+      "key_invariants": [
+        "All 12 TikTok tools and 3 resources register cleanly on MCPServer without auth requirements",
+        "Host binding dynamically resolves the host's Tailscale IPv4 at runtime without hardcoding IPs",
+        "Streamable HTTP transport accepts initialize, tools/list, and tools/call requests from Tailscale Host headers"
+      ],
+      "verify_command": "uv run python scripts/verify_cli.py verify mcp-server",
+      "artifacts": ["report-json"]
     }
   ]
 }

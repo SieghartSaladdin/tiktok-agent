@@ -5,7 +5,7 @@
     "."
   ],
   "excludes": [],
-  "files_scanned": 23,
+  "files_scanned": 25,
   "summary": {
     "imperative_timer": 0,
     "nuance_heavy_use_effect": 0,
@@ -95,13 +95,13 @@
     },
     {
       "file": "tests/test_architecture.py",
-      "lines": 121,
+      "lines": 131,
       "comment_lines": 1,
       "comment_ratio": 0.008
     },
     {
       "file": "scripts/verify_cli.py",
-      "lines": 575,
+      "lines": 642,
       "comment_lines": 1,
       "comment_ratio": 0.002
     }

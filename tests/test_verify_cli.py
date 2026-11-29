@@ -46,7 +46,7 @@ def test_verify_cli_non_browser_features_pass(tmp_path: Path) -> None:
     summary = json.loads(proc.stdout)
     assert summary["status"] == "pass"
     assert (tmp_path / "summary.json").is_file()
-    assert len(summary["results"]) == 4
+    assert len(summary["results"]) == 5
     for result in summary["results"]:
         assert result["status"] == "pass"
         assert all(inv["passed"] for inv in result["invariants"])
@@ -73,4 +73,5 @@ def test_verify_cli_list_matches_feature_map() -> None:
         "cookie-authentication",
         "schedule-validation",
         "browser-upload-smoke",
+        "mcp-server",
     } <= ids

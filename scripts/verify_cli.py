@@ -25,6 +25,7 @@ from playwright.sync_api import ConsoleMessage
 from tiktok_uploader.auth import AuthBackend, InsufficientAuth
 from tiktok_uploader.browsers import browser_t, get_browser
 from tiktok_uploader.cli import parse_proxy, parse_schedule, validate_uploader_args
+from tiktok_uploader.mcp_server import build_transport_security, create_mcp_server
 from tiktok_uploader.runtime import config
 from tiktok_uploader.upload import _check_valid_schedule, _get_valid_schedule_minute
 
@@ -455,12 +456,80 @@ def _verify_browser_upload_smoke(artifact_dir: Path) -> dict[str, Any]:
     }
 
 
+def _verify_mcp_server(_artifact_dir: Path) -> dict[str, Any]:
+    import asyncio
+    from concurrent.futures import ThreadPoolExecutor
+
+    async def _inspect() -> tuple[list[str], list[str], dict[str, Any]]:
+        server = create_mcp_server(
+            bind_host="100.99.88.77",
+            bind_port=8765,
+            tailscale_info={
+                "tailscale_available": True,
+                "ipv4": "100.99.88.77",
+                "dns_name": "fafnir.ts.net",
+            },
+        )
+        tools = [t.name for t in await server.list_tools()]
+        resources = [str(r.uri) for r in await server.list_resources()]
+        security = build_transport_security("100.99.88.77", dns_name="fafnir.ts.net")
+        return tools, resources, security.model_dump()
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        tools, resources, security_dump = pool.submit(asyncio.run, _inspect()).result()
+    expected_tools = {
+        "health_check",
+        "get_config",
+        "detect_browsers",
+        "parse_proxy_string",
+        "validate_schedule",
+        "validate_upload_request",
+        "parse_cookies_netscape",
+        "save_cookies_file",
+        "login_and_save_cookies",
+        "upload_video",
+        "upload_videos",
+        "run_runtime_verification",
+    }
+    expected_resources = {
+        "tiktok://config",
+        "tiktok://feature-map",
+        "tiktok://spec/upload-flow",
+    }
+    invariants: list[dict[str, Any]] = [
+        _check(
+            "all_12_tools_registered",
+            expected_tools.issubset(set(tools)),
+            f"registered tools ({len(tools)}): {sorted(tools)}",
+        ),
+        _check(
+            "all_3_resources_registered",
+            expected_resources.issubset(set(resources)),
+            f"registered resources ({len(resources)}): {sorted(resources)}",
+        ),
+        _check(
+            "tailscale_host_security_allows_dynamic_ip",
+            "100.99.88.77:*" in security_dump["allowed_hosts"]
+            and "fafnir.ts.net:*" in security_dump["allowed_hosts"],
+            "TransportSecuritySettings allows dynamic Tailscale IP and MagicDNS",
+        ),
+    ]
+    all_ok = all(item["passed"] for item in invariants)
+    return {
+        "feature_id": "mcp-server",
+        "status": "pass" if all_ok else "fail",
+        "invariants": invariants,
+        "artifacts": [],
+    }
+
+
 VERIFIERS = {
     "cli-upload-validation": _verify_cli_upload_validation,
     "config-and-selectors": _verify_config_and_selectors,
     "cookie-authentication": _verify_cookie_authentication,
     "schedule-validation": _verify_schedule_validation,
     "browser-upload-smoke": _verify_browser_upload_smoke,
+    "mcp-server": _verify_mcp_server,
 }
 
 
